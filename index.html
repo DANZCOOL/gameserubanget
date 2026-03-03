@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SYSTEM BREACH</title>
+
+<style>
+html,body{
+margin:0;
+padding:0;
+overflow:hidden;
+background:black;
+color:#ff0000;
+font-family:monospace;
+transition:background 0.2s;
+}
+
+#terminal{
+position:absolute;
+top:0;
+left:0;
+padding:15px;
+font-size:13px;
+white-space:pre;
+z-index:1;
+}
+
+#overlay{
+position:fixed;
+inset:0;
+pointer-events:none;
+z-index:2;
+}
+
+.emoji{
+position:absolute;
+animation:glitch 0.12s infinite;
+user-select:none;
+}
+
+@keyframes glitch{
+0%{transform:translate(0,0);}
+20%{transform:translate(-10px,8px);}
+40%{transform:translate(10px,-8px);}
+60%{transform:translate(-8px,-10px);}
+80%{transform:translate(8px,10px);}
+100%{transform:translate(0,0);}
+}
+
+#scan{
+position:fixed;
+inset:0;
+background:repeating-linear-gradient(
+0deg,
+rgba(255,0,0,0.08) 0px,
+rgba(255,0,0,0.08) 2px,
+transparent 2px,
+transparent 4px
+);
+animation:scan 0.1s infinite linear;
+pointer-events:none;
+z-index:3;
+}
+
+@keyframes scan{
+0%{transform:translateY(0);}
+100%{transform:translateY(4px);}
+}
+
+.shake{
+animation:shake 0.15s infinite;
+}
+
+@keyframes shake{
+0%{transform:translate(0,0);}
+25%{transform:translate(20px,-20px);}
+50%{transform:translate(-20px,20px);}
+75%{transform:translate(20px,20px);}
+100%{transform:translate(0,0);}
+}
+
+.crash{
+background:#0000aa !important;
+color:white !important;
+}
+</style>
+</head>
+
+<body>
+
+<div id="terminal"></div>
+<div id="overlay"></div>
+<div id="scan"></div>
+
+<audio id="laugh" loop>
+<source src="ssstik.ssstik.io_1772509987572.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const terminal = document.getElementById("terminal");
+const overlay = document.getElementById("overlay");
+const laugh = document.getElementById("laugh");
+
+const emojis = ["👾","👹"];
+
+let intensity = 1;
+let crashed = false;
+let started = false;
+
+function randomLine(){
+const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+let line="";
+for(let i=0;i<80;i++){
+line+=chars[Math.floor(Math.random()*chars.length)];
+}
+return line;
+}
+
+function spamTerminal(){
+if(crashed) return;
+terminal.innerText += randomLine()+"\n";
+if(terminal.innerText.length > 12000){
+terminal.innerText = terminal.innerText.slice(-6000);
+}
+}
+
+function spawnEmoji(){
+if(crashed) return;
+
+for(let i=0;i<intensity*12;i++){
+let e=document.createElement("div");
+e.className="emoji";
+e.innerText=emojis[Math.floor(Math.random()*emojis.length)];
+e.style.left=Math.random()*window.innerWidth+"px";
+e.style.top=Math.random()*window.innerHeight+"px";
+e.style.fontSize=(30+Math.random()*140)+"px";
+e.style.transform="rotate("+Math.random()*360+"deg)";
+overlay.appendChild(e);
+
+setTimeout(()=>{e.remove()},250);
+}
+}
+
+function chaosBackground(){
+if(crashed) return;
+document.body.style.background =
+"rgb("+Math.random()*255+","+Math.random()*80+","+Math.random()*80+")";
+}
+
+function fakeCrash(){
+crashed=true;
+document.body.classList.remove("shake");
+document.body.classList.add("crash");
+overlay.innerHTML="";
+terminal.innerText =
+"FATAL SYSTEM ERROR\n\n" +
+"KERNEL PANIC\n" +
+"MEMORY DUMP INITIATED\n\n" +
+"REBOOT REQUIRED...";
+}
+
+function startChaos(){
+if(started) return;
+started=true;
+document.body.classList.add("shake");
+laugh.volume=0.5;
+laugh.play().catch(()=>{});
+}
+
+setInterval(spamTerminal,35);
+setInterval(spawnEmoji,70);
+setInterval(chaosBackground,180);
+
+document.body.addEventListener("click",()=>{
+startChaos();
+if(crashed) return;
+
+intensity++;
+
+laugh.volume = Math.min(1, laugh.volume + 0.1);
+laugh.playbackRate = 1 + intensity*0.05;
+
+document.body.classList.add("shake");
+
+if(intensity>12){
+fakeCrash();
+}
+});
+</script>
+
+</body>
+</html>
